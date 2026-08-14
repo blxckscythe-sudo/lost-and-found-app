@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Web Client ID for Google Sign-In, from Firebase console > Project settings > General
+        > Your apps, or the "oauth_client" (client_type 3) entry in google-services.json.
+        Google Sign-In will not work until this is filled in with the real value AND the
+        debug SHA-1 fingerprint has been registered in the Firebase console.
+    -->
+    <string name="default_web_client_id" translatable="false">260997777979-upfc55f1gkmprnbovtiqlme018tpc8pk.apps.googleusercontent.com</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Magnifying glass lens (a ring, drawn as one evenOdd path so the gradient
+         background shows through the hole in the middle). -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M32,45 A15,15 0 1,0 62,45 A15,15 0 1,0 32,45 Z M36.8,45 A10.2,10.2 0 1,0 57.2,45 A10.2,10.2 0 1,0 36.8,45 Z" />
+    <!-- Handle -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="6.5"
+        android:strokeLineCap="round"
+        android:pathData="M57.6,55.6 L71.7,69.7" />
+    <!-- Small location pin sitting inside the lens -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M43.8,42 A3.2,3.2 0 1,0 50.2,42 A3.2,3.2 0 1,0 43.8,42 Z M44.8,44.3 L47,52 L49.2,44.3 Z" />
+</vector>
