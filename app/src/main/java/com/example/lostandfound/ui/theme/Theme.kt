@@ -1,3 +1,9 @@
+/**
+ * Header: Defines the app-wide Material3 theme wrapper, LostandFoundTheme.
+ * Assembles the light/dark/dynamic color schemes with the brand Typography and Shapes, and exposes brandedTopAppBarColors().
+ * Wraps the app's root content once in MainActivity; every TopAppBar in the app calls brandedTopAppBarColors() for a consistent look.
+ */
+
 package com.example.lostandfound.ui.theme
 
 import android.os.Build
@@ -51,6 +57,8 @@ private val LightColorScheme = lightColorScheme(
     */
 )
 
+/** App-wide Material3 theme wrapper — picks light/dark/dynamic color scheme and applies the
+ *  brand [Typography] and [LostAndFoundShapes]. Wrap the app's root content in this once. */
 @Composable
 fun LostandFoundTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

@@ -1,3 +1,9 @@
+/**
+ * Header: Firebase Auth-backed implementation of AuthRepository, covering email/password, Google, and anonymous guest sign-in.
+ * Handles in-place guest-to-permanent-account upgrade via link-or-fallback, reauthentication, and display-name/password updates.
+ * No email verification step — accounts are usable immediately after sign-up — and is the sole gateway to FirebaseAuth for the app.
+ */
+
 package com.example.lostandfound.data
 
 import com.example.lostandfound.model.AppUser
@@ -8,11 +14,12 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.UserProfileChangeRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.tasks.await
 
-private fun FirebaseUser.toAppUser() = AppUser(
+internal fun FirebaseUser.toAppUser() = AppUser(
     uid = uid,
     displayName = displayName ?: "",
     email = email ?: "",
@@ -20,6 +27,7 @@ private fun FirebaseUser.toAppUser() = AppUser(
     isAnonymous = isAnonymous
 )
 
+/** Firebase Auth-backed [AuthRepository]. */
 class FirebaseAuthRepository : AuthRepository {
 
     private val auth = FirebaseAuth.getInstance()
@@ -71,6 +79,12 @@ class FirebaseAuthRepository : AuthRepository {
     override suspend fun updatePassword(newPassword: String): Result<Unit> = runCatching {
         val user = auth.currentUser ?: error("Not signed in")
         user.updatePassword(newPassword).await()
+    }
+
+    override suspend fun updateAuthDisplayName(displayName: String): Result<Unit> = runCatching {
+        val user = auth.currentUser ?: error("Not signed in")
+        user.updateProfile(UserProfileChangeRequest.Builder().setDisplayName(displayName).build()).await()
+        _currentUser.value = auth.currentUser?.toAppUser()
     }
 
     override suspend fun deleteCurrentUser(): Result<Unit> = runCatching {

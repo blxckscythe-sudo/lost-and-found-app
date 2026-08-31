@@ -1,4 +1,13 @@
+/**
+ * Header: Defines the raw color values backing the app's light/dark color schemes.
+ * Covers the teal-to-blue brand palette, the monochrome true-black dark-mode palette, and fixed status colors for Lost/Found/Resolved badges.
+ * Consumed by Theme.kt's LightColorScheme/DarkColorScheme and directly by ItemRow's StatusChip outside MaterialTheme.
+ */
+
 package com.example.lostandfound.ui.theme
+
+// Raw color values backing [LostAndFoundShapes]/[LostandFoundTheme]'s light and dark color
+// schemes, plus a few status colors (resolved/found) used directly outside MaterialTheme.
 
 import androidx.compose.ui.graphics.Color
 

@@ -1,3 +1,9 @@
+/**
+ * Header: SharedPreferences-backed object that persists the user's Light/Dark/System theme override locally.
+ * Available synchronously at app start with no Firestore round trip, avoiding a flash-of-wrong-theme on a cold, offline launch.
+ * Backs ThemeModeRepository, which wraps this as a StateFlow<ThemeMode> for the rest of the app.
+ */
+
 package com.example.lostandfound.util
 
 import android.content.Context

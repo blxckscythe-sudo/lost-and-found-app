@@ -1,3 +1,9 @@
+/**
+ * Header: Renders the "Report a Problem" screen — a free-text field and submit button for filing a bug/feedback report.
+ * Shows a simple confirmation message in place of the form once submission succeeds.
+ * Backed by ReportProblemViewModel; reachable from Settings > Support & About.
+ */
+
 package com.example.lostandfound.ui.screens.reportproblem
 
 import androidx.compose.foundation.layout.Arrangement

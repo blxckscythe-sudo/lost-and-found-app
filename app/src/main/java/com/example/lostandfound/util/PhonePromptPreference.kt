@@ -1,3 +1,9 @@
+/**
+ * Header: SharedPreferences-backed object tracking, per-uid, whether an account has already been offered the phone-number prompt.
+ * Keyed per-uid (unlike LocationPermissionPrompt's per-device tracking) since it's meaningful per-account.
+ * Used by SignInViewModel/SignInScreen to show PhoneNumberPromptDialog once per account after a fresh Google sign-in.
+ */
+
 package com.example.lostandfound.util
 
 import android.content.Context

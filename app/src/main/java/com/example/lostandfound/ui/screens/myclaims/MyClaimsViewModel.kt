@@ -1,3 +1,9 @@
+/**
+ * Header: Backs MyClaimsScreen.
+ * Combines the current user's submitted claims with the item repository to produce MyClaimRow entries (claim plus the claimed item's title) as a live StateFlow.
+ * Reads from ClaimRepository/ItemRepository via combine(); has no write actions of its own.
+ */
+
 package com.example.lostandfound.ui.screens.myclaims
 
 import androidx.lifecycle.ViewModel

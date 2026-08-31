@@ -1,3 +1,9 @@
+/**
+ * Header: Backs MyReportsScreen.
+ * Exposes the current signed-in user's own reported items as a live-filtered StateFlow derived from the shared item repository.
+ * Read-only — filters ItemRepository.items by reporterUid; has no write actions of its own.
+ */
+
 package com.example.lostandfound.ui.screens.myreports
 
 import androidx.lifecycle.ViewModel

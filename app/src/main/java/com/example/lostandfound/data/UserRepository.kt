@@ -1,3 +1,9 @@
+/**
+ * Header: Defines the abstraction over user profile documents — create, observe, update, block lists, preference fields, FCM token.
+ * Declares the profile CRUD surface the UI layer depends on without knowing about Firestore.
+ * Implemented by FirestoreUserRepository and depended on by nearly every screen that reads or edits profile data.
+ */
+
 package com.example.lostandfound.data
 
 import com.example.lostandfound.model.AppUser
@@ -34,6 +40,11 @@ interface UserRepository {
 
     /** Permanently removes the "users/{uid}" document — used by account deletion. */
     suspend fun deleteProfile(uid: String)
+
+    /** Stores this device's current FCM registration token on [uid]'s profile, so Cloud
+     *  Functions can push notifications to it. Called on sign-in and whenever
+     *  [com.google.firebase.messaging.FirebaseMessagingService.onNewToken] fires. */
+    suspend fun updateFcmToken(uid: String, token: String)
 }
 
 /** Provides the single, app-wide [UserRepository] instance. */

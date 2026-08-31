@@ -1,3 +1,9 @@
+/**
+ * Header: Sealed class enumerating every navigable route in the app.
+ * Routes that carry arguments (item id, conversation id) expose a createRoute helper to build the concrete path.
+ * The single source of truth for route strings, consumed by NavGraph's NavHost and by every screen's navigation callbacks.
+ */
+
 package com.example.lostandfound.navigation
 
 /** Central definition of every navigable route, kept in one place as the app grows. */
@@ -15,6 +21,10 @@ sealed class Screen(val route: String) {
     }
     data object EditItem : Screen("edit_item/{itemId}") {
         fun createRoute(itemId: String) = "edit_item/$itemId"
+    }
+    data object Messages : Screen("messages")
+    data object Conversation : Screen("conversation/{conversationId}") {
+        fun createRoute(conversationId: String) = "conversation/$conversationId"
     }
     data object BlockedUsers : Screen("blocked_users")
     data object Settings : Screen("settings")

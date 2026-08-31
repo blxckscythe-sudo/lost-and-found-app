@@ -1,3 +1,9 @@
+/**
+ * Header: Defines the abstraction over lost/found item storage — add, get, update, resolve, delete, and a live list.
+ * Declares the CRUD surface the UI layer depends on without knowing about Firestore or any other backing store.
+ * Implemented by FirestoreItemRepository and exposed app-wide via ItemRepositoryProvider.
+ */
+
 package com.example.lostandfound.data
 
 import com.example.lostandfound.model.Item

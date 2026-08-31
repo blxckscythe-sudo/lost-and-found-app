@@ -1,3 +1,9 @@
+/**
+ * Header: Backs ItemDetailScreen — looks up a single item live from the repository and owns every action on it.
+ * Covers marking resolved, submitting/approving/declining claims (auto-creating a Conversation on submit), deleting the item, reporting the reporter, and blocking them, all with offline-queueing support.
+ * Constructed with a specific itemId via ItemDetailViewModelFactory since it needs a runtime argument the default viewModel() factory can't supply.
+ */
+
 package com.example.lostandfound.ui.screens.detail
 
 import androidx.compose.runtime.getValue
@@ -10,6 +16,8 @@ import com.example.lostandfound.data.AuthRepository
 import com.example.lostandfound.data.AuthRepositoryProvider
 import com.example.lostandfound.data.ClaimRepository
 import com.example.lostandfound.data.ClaimRepositoryProvider
+import com.example.lostandfound.data.ConversationRepository
+import com.example.lostandfound.data.ConversationRepositoryProvider
 import com.example.lostandfound.data.ItemRepository
 import com.example.lostandfound.data.ItemRepositoryProvider
 import com.example.lostandfound.data.NetworkStatusRepository
@@ -41,6 +49,7 @@ class ItemDetailViewModel(
     private val authRepository: AuthRepository = AuthRepositoryProvider.repository,
     private val userRepository: UserRepository = UserRepositoryProvider.repository,
     private val claimRepository: ClaimRepository = ClaimRepositoryProvider.repository,
+    private val conversationRepository: ConversationRepository = ConversationRepositoryProvider.repository,
     private val reportRepository: ReportRepository = ReportRepositoryProvider.repository,
     private val networkStatusRepository: NetworkStatusRepository = NetworkStatusRepositoryProvider.repository
 ) : ViewModel() {
@@ -102,7 +111,7 @@ class ItemDetailViewModel(
                 ?: "Anonymous"
 
             val result = executeOrQueue {
-                claimRepository.submitClaim(
+                val savedClaim = claimRepository.submitClaim(
                     Claim(
                         itemId = itemId,
                         claimantUid = user.uid,
@@ -111,6 +120,11 @@ class ItemDetailViewModel(
                         message = message.trim()
                     )
                 )
+                // Best-effort — a hiccup creating the chat thread shouldn't fail the claim
+                // itself; the "Message" button just won't have anything to open until it exists.
+                item.value?.let { currentItem ->
+                    runCatching { conversationRepository.getOrCreateConversationForClaim(savedClaim, currentItem) }
+                }
             }
             isSubmittingClaim = false
             result

@@ -1,3 +1,9 @@
+/**
+ * Header: Provides haversineDistanceKm, computing the great-circle distance in kilometers between two lat/lng coordinate pairs.
+ * A small, dependency-free math utility with no Android/Firebase coupling.
+ * Used by HomeViewModel's "Nearest first" sort and by ItemRow to show "X km away" on each row.
+ */
+
 package com.example.lostandfound.util
 
 import kotlin.math.atan2

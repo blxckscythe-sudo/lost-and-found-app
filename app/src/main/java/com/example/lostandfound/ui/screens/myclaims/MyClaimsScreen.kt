@@ -1,3 +1,9 @@
+/**
+ * Header: Renders the "My Claims" list screen.
+ * Shows claims the current user has submitted, along with their status, as cards in a scrollable list, with tap-through to the claimed item's detail.
+ * Backed by MyClaimsViewModel; reachable from Home's toolbar and the hamburger drawer.
+ */
+
 package com.example.lostandfound.ui.screens.myclaims
 
 import androidx.compose.foundation.clickable

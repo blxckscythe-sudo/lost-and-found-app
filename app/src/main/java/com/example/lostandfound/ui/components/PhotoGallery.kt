@@ -1,3 +1,9 @@
+/**
+ * Header: Composable that renders a swipeable, paged gallery of item photos with dot page indicators.
+ * Wraps a HorizontalPager, no-ops when there are no photos, and only shows page dots when there's more than one.
+ * Used on the Item Detail screen to display an item's photoUrls.
+ */
+
 package com.example.lostandfound.ui.components
 
 import androidx.compose.foundation.background

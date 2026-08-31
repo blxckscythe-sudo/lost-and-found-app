@@ -1,5 +1,13 @@
+/**
+ * Header: Composable for the app's side navigation drawer.
+ * Shows the signed-in user's profile header plus nav items (Profile, Settings, My Reports, My Claims, Messages, Blocked Users, Help, Log Out), including an unread dot on Messages.
+ * Opened from Home's hamburger icon; navigation callbacks are wired by HomeScreen into the NavGraph.
+ */
+
 package com.example.lostandfound.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -7,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Assignment
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.FactCheck
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -21,6 +30,7 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
@@ -35,6 +45,8 @@ fun NavigationDrawerContent(
     onSettingsClick: () -> Unit,
     onMyReportsClick: () -> Unit,
     onMyClaimsClick: () -> Unit,
+    onMessagesClick: () -> Unit,
+    hasUnreadMessages: Boolean,
     onBlockedUsersClick: () -> Unit,
     onHelpClick: () -> Unit,
     onLogOutClick: () -> Unit
@@ -89,6 +101,26 @@ fun NavigationDrawerContent(
             icon = { Icon(Icons.AutoMirrored.Filled.FactCheck, contentDescription = null) },
             selected = false,
             onClick = onMyClaimsClick,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
+        )
+        NavigationDrawerItem(
+            label = { Text("Messages") },
+            icon = {
+                Box {
+                    Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = null)
+                    if (hasUnreadMessages) {
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .align(Alignment.TopEnd)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.error)
+                        )
+                    }
+                }
+            },
+            selected = false,
+            onClick = onMessagesClick,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
         )
         NavigationDrawerItem(

@@ -1,3 +1,9 @@
+/**
+ * Header: App-facing view of the signed-in Firebase user, including uid, display info, and a flag for anonymous/guest sessions.
+ * Decouples the rest of the app from the raw FirebaseUser type, mapped via FirebaseUser.toAppUser().
+ * Exposed by AuthRepository.currentUser and consumed throughout the UI wherever "who's signed in" matters.
+ */
+
 package com.example.lostandfound.model
 
 /** App-facing view of the signed-in Firebase user. */

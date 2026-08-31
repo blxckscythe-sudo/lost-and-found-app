@@ -1,3 +1,9 @@
+/**
+ * Header: Gating helper for registration-required actions on guest/signed-out sessions.
+ * Provides isFullyRegistered() to distinguish a real account from a guest, plus RegistrationRequiredDialog to prompt sign-up.
+ * Used by Home, Item Detail, and other screens before letting a guest reach an action that needs a permanent account.
+ */
+
 package com.example.lostandfound.ui.components
 
 import androidx.compose.material3.AlertDialog

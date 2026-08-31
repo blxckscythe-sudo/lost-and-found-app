@@ -1,3 +1,9 @@
+/**
+ * Header: Defines ItemCategory and the Item data class representing a single lost/found report.
+ * Covers title, description, location/coordinates, photos, reporter info, contact phone, and resolution state.
+ * Stored in the "items" Firestore collection via FirestoreItemRepository; the central model driving Home, Add/Edit Item, and Item Detail.
+ */
+
 package com.example.lostandfound.model
 
 /**

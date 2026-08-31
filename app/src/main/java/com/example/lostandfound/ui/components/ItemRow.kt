@@ -1,3 +1,9 @@
+/**
+ * Header: Shared row composable for rendering a lost/found item — thumbnail, title, location, distance, status chips.
+ * Also defines the shared StatusChip and ResolvedBadge composables plus the Lost/Found/Resolved status icons reused elsewhere.
+ * Used across Home, My Reports, and My Claims so every item list looks and behaves identically.
+ */
+
 package com.example.lostandfound.ui.components
 
 import androidx.compose.foundation.clickable
@@ -30,6 +36,7 @@ import coil.compose.AsyncImage
 import com.example.lostandfound.model.Item
 import com.example.lostandfound.ui.theme.StatusFoundGreen
 import com.example.lostandfound.ui.theme.StatusFoundGreenDark
+import kotlin.math.roundToInt
 
 /** Shared status icons — small, simple, and distinct from one another so Lost/Found/Resolved
  *  never look confusable at a glance. Exposed (not private) so Home's filter chips can reuse
@@ -43,7 +50,12 @@ val ResolvedStatusIcon = Icons.Default.TaskAlt
  * Claims (later phases) all render items the same way.
  */
 @Composable
-fun ItemRow(item: Item, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun ItemRow(
+    item: Item,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    distanceKm: Double? = null
+) {
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -91,10 +103,26 @@ fun ItemRow(item: Item, onClick: () -> Unit, modifier: Modifier = Modifier) {
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(start = 4.dp)
                     )
+                    if (distanceKm != null) {
+                        Text(
+                            text = " · ${formatDistance(distanceKm)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1
+                        )
+                    }
                 }
             }
         }
     }
+}
+
+/** "1.2 km away" above 1 km, "450 m away" below it — matches how Google Maps-style distance
+ *  labels round, and avoids "0.0 km away" for anything nearby. */
+private fun formatDistance(distanceKm: Double): String = if (distanceKm < 1.0) {
+    "${(distanceKm * 1000).roundToInt()} m away"
+} else {
+    "%.1f km away".format(distanceKm)
 }
 
 @Composable

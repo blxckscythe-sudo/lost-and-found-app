@@ -1,3 +1,9 @@
+/**
+ * Header: Renders the Profile screen — a read-only-leaning summary of the signed-in user's photo and email.
+ * Also offers editable display name and phone number (entered as a country code + local number), plus a Sign Out action.
+ * Backed by ProfileViewModel; deeper editing controls (photo, password, preferences) live in Settings instead.
+ */
+
 package com.example.lostandfound.ui.screens.profile
 
 import androidx.compose.foundation.layout.Arrangement
@@ -39,7 +45,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.lostandfound.data.AuthRepositoryProvider
+import com.example.lostandfound.ui.components.PhoneNumberField
 import com.example.lostandfound.ui.theme.brandedTopAppBarColors
+import com.example.lostandfound.util.splitInternationalPhoneNumber
 
 /** Read-only-leaning summary of the signed-in user's info (photo, name, email) and Sign Out.
  *  Editable profile controls (photo upload, password change) now live in Settings. */
@@ -77,6 +85,11 @@ fun ProfileScreen(
         }
 
         var nameInput by remember(currentProfile.displayName) { mutableStateOf(currentProfile.displayName) }
+        val initialPhoneSplit = remember(currentProfile.phoneNumber) {
+            splitInternationalPhoneNumber(currentProfile.phoneNumber)
+        }
+        var phoneCountryCode by remember(currentProfile.phoneNumber) { mutableStateOf(initialPhoneSplit.first) }
+        var phoneLocalNumber by remember(currentProfile.phoneNumber) { mutableStateOf(initialPhoneSplit.second) }
 
         Column(
             modifier = Modifier
@@ -123,6 +136,31 @@ fun ProfileScreen(
             }
 
             viewModel.saveError?.let { message ->
+                Text(text = message, color = MaterialTheme.colorScheme.error)
+            }
+
+            HorizontalDivider()
+
+            PhoneNumberField(
+                dialCode = phoneCountryCode,
+                onDialCodeChange = { phoneCountryCode = it },
+                localNumber = phoneLocalNumber,
+                onLocalNumberChange = { phoneLocalNumber = it },
+                label = "Phone number (optional)",
+                showClearButton = true,
+                enabled = !viewModel.isSavingPhone,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Button(
+                onClick = { viewModel.savePhoneNumber(phoneCountryCode, phoneLocalNumber) },
+                enabled = !viewModel.isSavingPhone,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Save Phone Number")
+            }
+
+            viewModel.savePhoneError?.let { message ->
                 Text(text = message, color = MaterialTheme.colorScheme.error)
             }
 

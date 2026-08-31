@@ -1,3 +1,9 @@
+/**
+ * Header: Groups the static text screens reached from Settings > Support & About.
+ * Covers Help/FAQ, Terms of Service, Privacy Policy, and Community Guidelines, each just its own copy inside a shared shell.
+ * The shared StaticInfoScreen composable owns the TopAppBar/scroll boilerplate so no screen duplicates it.
+ */
+
 package com.example.lostandfound.ui.screens.staticinfo
 
 import androidx.compose.foundation.layout.Arrangement
@@ -58,6 +64,7 @@ fun StaticInfoScreen(
     }
 }
 
+/** Frequently asked questions about reporting, claiming, editing, and blocking. */
 @Composable
 fun HelpFaqScreen(onBack: () -> Unit) {
     StaticInfoScreen(title = "Help / FAQ", onBack = onBack) {
@@ -99,6 +106,7 @@ private fun FaqItem(question: String, answer: String) {
     }
 }
 
+/** Placeholder Terms of Service text — see [DraftNotice]. */
 @Composable
 fun TermsOfServiceScreen(onBack: () -> Unit) {
     StaticInfoScreen(title = "Terms of Service", onBack = onBack) {
@@ -117,6 +125,7 @@ fun TermsOfServiceScreen(onBack: () -> Unit) {
     }
 }
 
+/** Placeholder Privacy Policy text — see [DraftNotice]. */
 @Composable
 fun PrivacyPolicyScreen(onBack: () -> Unit) {
     StaticInfoScreen(title = "Privacy Policy", onBack = onBack) {
@@ -148,6 +157,7 @@ private fun DraftNotice() {
     }
 }
 
+/** House rules for using the app, shown from Settings > Support & About. */
 @Composable
 fun CommunityGuidelinesScreen(onBack: () -> Unit) {
     StaticInfoScreen(title = "Community Guidelines", onBack = onBack) {

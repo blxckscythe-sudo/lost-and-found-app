@@ -1,3 +1,9 @@
+/**
+ * Header: Firestore-backed implementation of ReportRepository.
+ * Write-only submission of abuse reports into the "reports" collection with a server-stamped timestamp.
+ * Backs the report flow triggered from Item Detail's overflow menu.
+ */
+
 package com.example.lostandfound.data
 
 import com.example.lostandfound.model.Report
@@ -21,6 +27,7 @@ class FirestoreReportRepository : ReportRepository {
     }
 }
 
+/** Field set written for a newly-filed report, with a server-stamped [Report.timestamp]. */
 private fun Report.toFirestoreMap(): Map<String, Any?> = mapOf(
     "reportedItemId" to reportedItemId,
     "reportedUid" to reportedUid,

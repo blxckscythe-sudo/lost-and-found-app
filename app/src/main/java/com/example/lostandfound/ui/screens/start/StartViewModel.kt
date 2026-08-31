@@ -1,3 +1,9 @@
+/**
+ * Header: Backs StartScreen.
+ * Silently starts (or reuses) an anonymous guest session via AuthRepository so reporting an item never requires registering first.
+ * Ensures a Firestore profile exists for the new guest uid before invoking onReady.
+ */
+
 package com.example.lostandfound.ui.screens.start
 
 import androidx.compose.runtime.getValue
@@ -11,6 +17,8 @@ import com.example.lostandfound.data.UserRepository
 import com.example.lostandfound.data.UserRepositoryProvider
 import kotlinx.coroutines.launch
 
+/** Backs [StartScreen]: starts a guest session on demand so reporting an item never requires
+ *  registering first. */
 class StartViewModel(
     private val authRepository: AuthRepository = AuthRepositoryProvider.repository,
     private val userRepository: UserRepository = UserRepositoryProvider.repository

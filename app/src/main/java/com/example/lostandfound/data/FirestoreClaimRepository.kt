@@ -1,3 +1,9 @@
+/**
+ * Header: Firestore-backed implementation of ClaimRepository, reading/writing the "claims" collection.
+ * Maintains per-item and per-user snapshot listeners that sort results client-side to avoid needing composite indexes.
+ * Instantiated behind ClaimRepositoryProvider; submitted claims here are what trigger conversation creation.
+ */
+
 package com.example.lostandfound.data
 
 import com.example.lostandfound.model.Claim
@@ -62,6 +68,7 @@ class FirestoreClaimRepository : ClaimRepository {
     }
 }
 
+/** Field set written for a newly-submitted claim, with a server-stamped [Claim.timestamp]. */
 private fun Claim.toFirestoreMap(): Map<String, Any?> = mapOf(
     "itemId" to itemId,
     "claimantUid" to claimantUid,
@@ -72,6 +79,8 @@ private fun Claim.toFirestoreMap(): Map<String, Any?> = mapOf(
     "timestamp" to FieldValue.serverTimestamp()
 )
 
+/** Parses a Firestore document into a [Claim], or null if it's missing the required [itemId]
+ *  field. */
 private fun DocumentSnapshot.toClaim(): Claim? {
     val itemId = getString("itemId") ?: return null
     return Claim(

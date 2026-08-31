@@ -1,3 +1,9 @@
+/**
+ * Header: Firestore-backed implementation of ItemRepository, reading/writing the "items" collection.
+ * Maintains a real-time snapshot listener and maps Item <-> Firestore documents via toFirestoreMap/toItem helpers.
+ * Instantiated behind ItemRepositoryProvider so ViewModels never touch Firestore directly.
+ */
+
 package com.example.lostandfound.data
 
 import com.example.lostandfound.model.Item
@@ -54,6 +60,7 @@ class FirestoreItemRepository : ItemRepository {
     }
 }
 
+/** Full field set for a newly-created item, including a server-stamped [Item.createdAt]. */
 private fun Item.toFirestoreMap(): Map<String, Any?> = mapOf(
     "title" to title,
     "description" to description,
@@ -91,6 +98,8 @@ private fun Item.toFirestoreUpdateMap(): Map<String, Any?> = mapOf(
     "longitude" to longitude
 )
 
+/** Parses a Firestore document into an [Item], or null if it's missing the required [title]
+ *  field (defends against a malformed/partial document rather than crashing the listener). */
 private fun DocumentSnapshot.toItem(): Item? {
     val title = getString("title") ?: return null
     return Item(

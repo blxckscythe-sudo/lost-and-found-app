@@ -1,3 +1,9 @@
+/**
+ * Header: App-wide banner composable that displays a "you're offline" message with an icon.
+ * Purely presentational — visibility is driven by the caller observing NetworkStatusRepository.isOnline.
+ * Mounted once in MainActivity/LostAndFoundApp above the nav graph, so it's visible regardless of the current screen.
+ */
+
 package com.example.lostandfound.ui.components
 
 import androidx.compose.foundation.layout.Arrangement

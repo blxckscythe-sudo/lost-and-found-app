@@ -1,3 +1,9 @@
+/**
+ * Header: Provides createCameraPhotoUri, a helper for launching the system camera intent.
+ * Creates a fresh empty file under cache/camera_photos and wraps it as a FileProvider content:// Uri.
+ * Used by AddItemScreen as the destination Uri for an ActivityResultContracts.TakePicture camera intent.
+ */
+
 package com.example.lostandfound.util
 
 import android.content.Context

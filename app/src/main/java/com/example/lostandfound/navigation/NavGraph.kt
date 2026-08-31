@@ -1,6 +1,13 @@
+/**
+ * Header: Defines the app-wide Compose NavHost wiring every Screen route to its composable.
+ * Covers auth flow transitions, deep-link navigation to a tapped notification's item, and the Messages/Conversation routes.
+ * The single place new screens are registered; each composable() block wires that screen's navigation callbacks to navController calls.
+ */
+
 package com.example.lostandfound.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -14,6 +21,8 @@ import com.example.lostandfound.ui.screens.auth.SignInScreen
 import com.example.lostandfound.ui.screens.blockedusers.BlockedUsersScreen
 import com.example.lostandfound.ui.screens.detail.ItemDetailScreen
 import com.example.lostandfound.ui.screens.home.HomeScreen
+import com.example.lostandfound.ui.screens.messages.ConversationScreen
+import com.example.lostandfound.ui.screens.messages.MessagesScreen
 import com.example.lostandfound.ui.screens.myclaims.MyClaimsScreen
 import com.example.lostandfound.ui.screens.myreports.MyReportsScreen
 import com.example.lostandfound.ui.screens.profile.ProfileScreen
@@ -25,13 +34,28 @@ import com.example.lostandfound.ui.screens.staticinfo.PrivacyPolicyScreen
 import com.example.lostandfound.ui.screens.staticinfo.TermsOfServiceScreen
 import com.example.lostandfound.ui.screens.start.StartScreen
 
-/** App-wide nav host. Screens are added here as new phases introduce them. */
+/** App-wide nav host. Screens are added here as new phases introduce them.
+ *
+ *  [pendingDeepLinkItemId], when non-null, is a tapped notification's target item — navigated to
+ *  once the graph is up, then cleared via [onDeepLinkConsumed] so it doesn't re-fire on the next
+ *  recomposition (e.g. a config change). */
 @Composable
-fun LostAndFoundNavGraph(navController: NavHostController = rememberNavController()) {
+fun LostAndFoundNavGraph(
+    navController: NavHostController = rememberNavController(),
+    pendingDeepLinkItemId: String? = null,
+    onDeepLinkConsumed: () -> Unit = {}
+) {
     val currentUser by AuthRepositoryProvider.repository.currentUser.collectAsStateWithLifecycle()
     // A guest (anonymous) session is still a non-null currentUser, so returning guests skip
     // Start and land straight on Home, same as any other signed-in session.
     val startDestination = if (currentUser != null) Screen.Home.route else Screen.Start.route
+
+    LaunchedEffect(pendingDeepLinkItemId) {
+        pendingDeepLinkItemId?.let { itemId ->
+            navController.navigate(Screen.ItemDetail.createRoute(itemId))
+            onDeepLinkConsumed()
+        }
+    }
 
     NavHost(navController = navController, startDestination = startDestination) {
         composable(Screen.Start.route) {
@@ -71,6 +95,7 @@ fun LostAndFoundNavGraph(navController: NavHostController = rememberNavControlle
                 onSettingsClick = { navController.navigate(Screen.Settings.route) },
                 onMyReportsClick = { navController.navigate(Screen.MyReports.route) },
                 onMyClaimsClick = { navController.navigate(Screen.MyClaims.route) },
+                onMessagesClick = { navController.navigate(Screen.Messages.route) },
                 onBlockedUsersClick = { navController.navigate(Screen.BlockedUsers.route) },
                 onHelpClick = { navController.navigate(Screen.HelpFaq.route) },
                 onRegisterRequiredNavigate = { navController.navigate(Screen.SignIn.route) },
@@ -95,6 +120,21 @@ fun LostAndFoundNavGraph(navController: NavHostController = rememberNavControlle
                 onItemClick = { itemId ->
                     navController.navigate(Screen.ItemDetail.createRoute(itemId))
                 }
+            )
+        }
+        composable(Screen.Messages.route) {
+            MessagesScreen(
+                onBack = { navController.popBackStack() },
+                onConversationClick = { conversationId ->
+                    navController.navigate(Screen.Conversation.createRoute(conversationId))
+                }
+            )
+        }
+        composable(Screen.Conversation.route) { backStackEntry ->
+            val conversationId = backStackEntry.arguments?.getString("conversationId").orEmpty()
+            ConversationScreen(
+                conversationId = conversationId,
+                onBack = { navController.popBackStack() }
             )
         }
         composable(Screen.Profile.route) {
@@ -140,7 +180,10 @@ fun LostAndFoundNavGraph(navController: NavHostController = rememberNavControlle
                 onEditClick = { editItemId ->
                     navController.navigate(Screen.EditItem.createRoute(editItemId))
                 },
-                onRegisterRequiredNavigate = { navController.navigate(Screen.SignIn.route) }
+                onRegisterRequiredNavigate = { navController.navigate(Screen.SignIn.route) },
+                onMessageClick = { conversationId ->
+                    navController.navigate(Screen.Conversation.createRoute(conversationId))
+                }
             )
         }
         composable(Screen.EditItem.route) { backStackEntry ->

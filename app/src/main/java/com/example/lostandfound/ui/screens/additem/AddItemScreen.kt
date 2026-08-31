@@ -1,3 +1,9 @@
+/**
+ * Header: Renders the Add/Edit Item form — title, description, location with autocomplete, map pin, category, date/time pickers, reward/contact fields, and photo capture/selection.
+ * Shares one composable for both Add and Edit modes, switching behavior based on whether AddItemViewModel was given an existing item.
+ * Saves via AddItemViewModel and calls onItemSaved to return to the previous screen.
+ */
+
 package com.example.lostandfound.ui.screens.additem
 
 import android.Manifest
@@ -59,12 +65,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.lostandfound.model.ItemCategory
+import com.example.lostandfound.ui.components.PhoneNumberField
 import com.example.lostandfound.ui.components.map.LocationPickerMap
 import com.example.lostandfound.util.createCameraPhotoUri
 import com.example.lostandfound.util.dateMillisToDateString
@@ -72,7 +77,7 @@ import com.example.lostandfound.util.dateStringToPickerMillis
 import com.example.lostandfound.ui.theme.brandedTopAppBarColors
 import com.example.lostandfound.util.formatDateForDisplay
 import com.example.lostandfound.util.formatTimeForDisplay
-import org.osmdroid.util.GeoPoint
+import com.google.android.gms.maps.model.LatLng
 
 /**
  * Add Item form. On save, uploads any selected photos to Cloudinary, writes the new item via
@@ -245,7 +250,7 @@ fun AddItemScreen(
                     val lat = viewModel.latitude
                     val lng = viewModel.longitude
                     LocationPickerMap(
-                        initialPosition = if (lat != null && lng != null) GeoPoint(lat, lng) else null,
+                        initialPosition = if (lat != null && lng != null) LatLng(lat, lng) else null,
                         onLocationSelected = { point ->
                             viewModel.onCoordinatesChange(point.latitude, point.longitude)
                         },
@@ -303,21 +308,15 @@ fun AddItemScreen(
                     enabled = !viewModel.isSaving
                 )
 
-                OutlinedTextField(
-                    value = viewModel.contactPhone,
-                    onValueChange = viewModel::onContactPhoneChange,
-                    label = { Text("Contact phone number (optional)") },
-                    trailingIcon = {
-                        if (viewModel.contactPhone.isNotBlank()) {
-                            IconButton(onClick = { viewModel.onContactPhoneChange("") }, enabled = !viewModel.isSaving) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear contact phone number")
-                            }
-                        }
-                    },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    enabled = !viewModel.isSaving
+                PhoneNumberField(
+                    dialCode = viewModel.contactPhoneCountryCode,
+                    onDialCodeChange = viewModel::onContactPhoneCountryCodeChange,
+                    localNumber = viewModel.contactPhoneLocalNumber,
+                    onLocalNumberChange = viewModel::onContactPhoneLocalNumberChange,
+                    label = "Contact phone number (optional)",
+                    showClearButton = true,
+                    enabled = !viewModel.isSaving,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
 
@@ -431,6 +430,7 @@ fun AddItemScreen(
     }
 }
 
+/** One selected/uploaded photo preview with a small remove button in its top-right corner. */
 @Composable
 private fun PhotoThumbnail(model: Any, onRemove: () -> Unit, enabled: Boolean) {
     Box(modifier = Modifier.size(80.dp)) {

@@ -1,3 +1,9 @@
+/**
+ * Header: Firestore-backed implementation of UserRepository, reading/writing "users/{uid}" profile documents.
+ * Handles default-name creation on first sign-in, block lists, preference fields, and a merge-based FCM token update.
+ * The single source of truth for UserProfile data consumed across Profile, Settings, Home, and claim/report flows.
+ */
+
 package com.example.lostandfound.data
 
 import com.example.lostandfound.model.AppUser
@@ -5,6 +11,7 @@ import com.example.lostandfound.model.UserProfile
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -12,6 +19,7 @@ import kotlinx.coroutines.tasks.await
 
 private const val USERS_COLLECTION = "users"
 
+/** Firestore-backed [UserRepository], reading/writing "users/{uid}" profile documents. */
 class FirestoreUserRepository : UserRepository {
 
     private val db = FirebaseFirestore.getInstance()
@@ -70,8 +78,15 @@ class FirestoreUserRepository : UserRepository {
     override suspend fun deleteProfile(uid: String) {
         usersCollection.document(uid).delete().await()
     }
+
+    override suspend fun updateFcmToken(uid: String, token: String) {
+        // Merge-set rather than update() — onNewToken can fire before ensureProfileExists has
+        // created the document (e.g. right after a fresh sign-in), and this must not fail then.
+        usersCollection.document(uid).set(mapOf("fcmToken" to token), SetOptions.merge()).await()
+    }
 }
 
+/** Full field set written whenever a profile is created or fully overwritten. */
 private fun UserProfile.toFirestoreMap(): Map<String, Any?> = mapOf(
     "displayName" to displayName,
     "email" to email,
@@ -88,9 +103,11 @@ private fun UserProfile.toFirestoreMap(): Map<String, Any?> = mapOf(
     "notifyItemStatusUpdates" to notifyItemStatusUpdates,
     "notifyPushEnabled" to notifyPushEnabled,
     "notifyEmailEnabled" to notifyEmailEnabled,
-    "notifySoundVibration" to notifySoundVibration
+    "notifySoundVibration" to notifySoundVibration,
+    "fcmToken" to fcmToken
 )
 
+/** Parses a Firestore document into a [UserProfile], or null if the document doesn't exist. */
 private fun DocumentSnapshot.toUserProfile(): UserProfile? {
     if (!exists()) return null
     return UserProfile(
@@ -110,6 +127,7 @@ private fun DocumentSnapshot.toUserProfile(): UserProfile? {
         notifyItemStatusUpdates = getBoolean("notifyItemStatusUpdates") ?: true,
         notifyPushEnabled = getBoolean("notifyPushEnabled") ?: true,
         notifyEmailEnabled = getBoolean("notifyEmailEnabled") ?: true,
-        notifySoundVibration = getBoolean("notifySoundVibration") ?: true
+        notifySoundVibration = getBoolean("notifySoundVibration") ?: true,
+        fcmToken = getString("fcmToken")
     )
 }

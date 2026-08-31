@@ -1,4 +1,13 @@
+/**
+ * Header: Defines the app's Material3 Typography token set.
+ * Customizes only bodyLarge; every other text style falls back to Material3's defaults.
+ * Passed into MaterialTheme by LostandFoundTheme so it applies consistently app-wide.
+ */
+
 package com.example.lostandfound.ui.theme
+
+// App-wide Material3 typography. Only bodyLarge is customized; every other text style falls
+// back to Material3's defaults.
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle

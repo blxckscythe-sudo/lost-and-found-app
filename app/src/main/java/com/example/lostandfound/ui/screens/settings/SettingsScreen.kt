@@ -1,3 +1,9 @@
+/**
+ * Header: Renders the Settings screen — the central hub for account/privacy/support controls.
+ * Organized into Profile Settings, General, Appearance, Notifications, Privacy & Security, Account, and Support & About sections.
+ * Backed by SettingsViewModel; links out to Blocked Users, Report a Problem, and the static info screens.
+ */
+
 package com.example.lostandfound.ui.screens.settings
 
 import android.app.Application
@@ -466,6 +472,8 @@ private fun SettingsNavRow(icon: ImageVector, label: String, onClick: () -> Unit
     }
 }
 
+/** Confirms permanent account deletion, reauthenticating first (password prompt, or a Google
+ *  sign-in round trip for Google accounts) since Firebase requires a "recent" sign-in for it. */
 @Composable
 private fun DeleteAccountDialog(viewModel: SettingsViewModel, onAccountDeleted: () -> Unit) {
     val context = LocalContext.current
@@ -566,6 +574,8 @@ private fun SectionHeader(title: String) {
     )
 }
 
+/** Current + new password fields for an email/password account, reauthenticating with the
+ *  current password before applying the change. */
 @Composable
 private fun ChangePasswordDialog(viewModel: SettingsViewModel, onDismiss: () -> Unit) {
     var currentPassword by remember { mutableStateOf("") }

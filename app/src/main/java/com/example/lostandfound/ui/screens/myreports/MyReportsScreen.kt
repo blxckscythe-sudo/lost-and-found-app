@@ -1,3 +1,9 @@
+/**
+ * Header: Renders the "My Reports" list screen.
+ * Shows items the current user has reported, in a scrollable list or an empty-state message, with tap-through to item detail.
+ * Backed by MyReportsViewModel; reachable from Home's toolbar and the hamburger drawer.
+ */
+
 package com.example.lostandfound.ui.screens.myreports
 
 import androidx.compose.foundation.layout.Arrangement

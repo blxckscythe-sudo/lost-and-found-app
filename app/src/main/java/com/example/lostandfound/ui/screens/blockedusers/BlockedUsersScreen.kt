@@ -1,3 +1,9 @@
+/**
+ * Header: Renders the "Blocked Users" screen, reachable from the hamburger drawer.
+ * Lists profiles the current user has blocked (via BlockedUserRow) and lets them unblock each one.
+ * Backed by BlockedUsersViewModel; an empty list shows a simple placeholder message instead.
+ */
+
 package com.example.lostandfound.ui.screens.blockedusers
 
 import androidx.compose.foundation.layout.Arrangement

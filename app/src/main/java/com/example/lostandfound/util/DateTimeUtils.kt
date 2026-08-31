@@ -1,4 +1,14 @@
+/**
+ * Header: Date/time parsing and formatting helpers shared by Add Item's pickers, item display, and message timestamps.
+ * Converts between stored "yyyy-MM-dd"/"HH:mm" strings, DatePicker's UTC millis, and human-readable display strings.
+ * Used by AddItemScreen's date/time pickers, ItemDetailScreen's display text, and MessagesScreen's relative timestamps.
+ */
+
 package com.example.lostandfound.util
+
+// Date/time parsing and formatting helpers shared by Add Item's pickers and item display —
+// converts between the "yyyy-MM-dd"/"HH:mm" strings stored on [com.example.lostandfound.model.Item]
+// and both DatePicker's UTC millis and human-readable display strings.
 
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -47,4 +57,19 @@ fun formatDateTimeForDisplay(dateString: String, timeString: String): String? {
     val datePart = formatDateForDisplay(dateString) ?: return null
     val timePart = formatTimeForDisplay(timeString) ?: return datePart
     return "$datePart at $timePart"
+}
+
+/** Epoch millis -> "2:30 PM" if today, else "Aug 7". Used for message/conversation timestamps.
+ *  Returns null for 0/unset (no message sent yet). */
+fun formatMessageTimestamp(epochMillis: Long): String? {
+    if (epochMillis <= 0L) return null
+    val now = Calendar.getInstance()
+    val then = Calendar.getInstance().apply { timeInMillis = epochMillis }
+    val isToday = now.get(Calendar.YEAR) == then.get(Calendar.YEAR) &&
+        now.get(Calendar.DAY_OF_YEAR) == then.get(Calendar.DAY_OF_YEAR)
+    return if (isToday) {
+        SimpleDateFormat("h:mm a", Locale.US).format(then.time)
+    } else {
+        SimpleDateFormat("MMM d", Locale.US).format(then.time)
+    }
 }

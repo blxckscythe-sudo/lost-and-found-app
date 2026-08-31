@@ -1,3 +1,9 @@
+/**
+ * Header: Composable that reconstructs the launcher icon's artwork from its adaptive-icon layers.
+ * Composites the background/foreground vector layers directly since painterResource can't load the <adaptive-icon> XML itself.
+ * Used as an in-app logo on the Start and Sign In screens.
+ */
+
 package com.example.lostandfound.ui.components
 
 import androidx.compose.foundation.Image

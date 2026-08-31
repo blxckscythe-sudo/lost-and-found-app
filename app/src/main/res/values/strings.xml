@@ -1,3 +1,6 @@
 <resources>
     <string name="app_name">LostandFound</string>
+    <!-- Shared between AndroidManifest.xml's com.google.firebase.messaging.default_notification_channel_id
+         meta-data and LostAndFoundMessagingService, so both sides always agree on the channel id. -->
+    <string name="default_notification_channel_id" translatable="false">claims</string>
 </resources>

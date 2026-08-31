@@ -1,3 +1,9 @@
+/**
+ * Header: Backs SettingsScreen, the app's largest ViewModel covering every account/preference control in one place.
+ * Handles profile editing (name/photo/password), general preferences (search radius/units/cache), theme, per-field notification/privacy toggles, data export, and account deletion.
+ * Account deletion reauthenticates first, then cascades through the user's items/claims/profile before deleting the Auth account itself.
+ */
+
 package com.example.lostandfound.ui.screens.settings
 
 import android.app.Application
@@ -36,6 +42,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
+/**
+ * Backs [SettingsScreen]. Grouped by the screen's sections: profile editing (name/photo/
+ * password), general preferences (search radius/units/cache), appearance (theme), per-field
+ * notification/privacy toggles, data export, and account deletion (which reauthenticates, then
+ * cascades through the user's items/claims/profile before deleting the Auth account itself).
+ */
 class SettingsViewModel(
     application: Application,
     private val userRepository: UserRepository = UserRepositoryProvider.repository,
@@ -70,6 +82,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             runCatching { userRepository.updateDisplayName(uid, newName.trim()) }
                 .onFailure { nameSaveError = it.message ?: "Failed to save name" }
+            authRepository.updateAuthDisplayName(newName.trim())
             isSavingName = false
         }
     }

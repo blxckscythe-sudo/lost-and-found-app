@@ -1,3 +1,9 @@
+/**
+ * Header: Exposes the device's current internet connectivity as a StateFlow<Boolean> abstraction plus its ConnectivityManager-backed implementation.
+ * Registers a single process-lifetime NetworkCallback and recomputes online/offline state on every capability/availability change.
+ * Consumed app-wide to show the offline banner and to decide whether writes should be queued locally instead of awaited.
+ */
+
 package com.example.lostandfound.data
 
 import android.content.Context

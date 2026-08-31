@@ -1,3 +1,9 @@
+/**
+ * Header: Backs BlockedUsersScreen.
+ * Resolves the current user's blocked-uid list from their profile into full UserProfile objects and exposes an unblock action.
+ * Reads/writes through UserRepository; unblocking here lets that reporter's items reappear on Home.
+ */
+
 package com.example.lostandfound.ui.screens.blockedusers
 
 import androidx.lifecycle.ViewModel

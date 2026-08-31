@@ -1,3 +1,9 @@
+/**
+ * Header: Renders the top-level Sign In screen, reached from Start or a registration-required prompt.
+ * Offers Email sign-in (via EmailAuthScreen) and inline Google sign-in, and shows the optional phone-number prompt after a fresh Google sign-in.
+ * Backed by SignInViewModel, which upgrades an existing guest session in place rather than starting a separate account.
+ */
+
 package com.example.lostandfound.ui.screens.auth
 
 import androidx.activity.compose.rememberLauncherForActivityResult

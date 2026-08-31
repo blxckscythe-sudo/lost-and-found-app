@@ -1,3 +1,9 @@
+/**
+ * Header: Defines the abstraction over Firebase Auth sessions — email/password, Google, and anonymous guest sign-in.
+ * Declares in-place upgrade of a guest session to a permanent account, reauthentication, and account deletion.
+ * Implemented by FirebaseAuthRepository and depended on by every auth/profile-related ViewModel in the app.
+ */
+
 package com.example.lostandfound.data
 
 import com.example.lostandfound.model.AppUser
@@ -44,6 +50,12 @@ interface AuthRepository {
     suspend fun reauthenticateWithGoogleIdToken(idToken: String): Result<Unit>
 
     suspend fun updatePassword(newPassword: String): Result<Unit>
+
+    /** Mirrors [displayName] onto the Firebase Auth user record itself (not just the Firestore
+     *  profile doc), so [AppUser.displayName] is reliably populated as a fallback wherever a
+     *  claimant/reporter name is read — e.g. if a Firestore profile lookup is momentarily
+     *  unavailable — instead of silently falling through to "Anonymous". */
+    suspend fun updateAuthDisplayName(displayName: String): Result<Unit>
 
     /** Permanently deletes the Firebase Auth account. Caller is responsible for deleting the
      *  user's Firestore data first. */

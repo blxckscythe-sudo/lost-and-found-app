@@ -1,3 +1,9 @@
+/**
+ * Header: Abstraction for fetching the device's last known location via FusedLocationProviderClient.
+ * Returns null rather than throwing when location permission is missing or no fix is cached, so callers can degrade gracefully.
+ * Backs HomeViewModel's "Nearest first" sort and is swappable with a fake in tests via DeviceLocationProviderProvider.
+ */
+
 package com.example.lostandfound.data
 
 import android.Manifest

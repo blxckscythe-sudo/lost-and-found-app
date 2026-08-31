@@ -1,3 +1,9 @@
+/**
+ * Header: Renders the full Item Detail screen — photos, metadata, and map pin.
+ * Shows a "Mark Resolved" action and incoming claims list (with a Message button per claim) for the reporter, or a claim/message/report/block menu for everyone else.
+ * Backed by ItemDetailViewModel; gates claim submission behind RegistrationRequiredDialog for guest sessions.
+ */
+
 package com.example.lostandfound.ui.screens.detail
 
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -57,8 +64,13 @@ import com.example.lostandfound.ui.components.isFullyRegistered
 import com.example.lostandfound.ui.components.map.ReadOnlySingleMap
 import com.example.lostandfound.ui.theme.brandedTopAppBarColors
 import com.example.lostandfound.util.formatDateTimeForDisplay
-import org.osmdroid.util.GeoPoint
+import com.google.android.gms.maps.model.LatLng
 
+/**
+ * Full item detail view: photos, metadata, and the reporter's map pin if set. Shows a "Mark
+ * Resolved" action and incoming claims to the reporter, or a claim/report/block menu to
+ * everyone else — gating registration-required actions (claiming) behind [RegistrationRequiredDialog].
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ItemDetailScreen(
@@ -66,6 +78,7 @@ fun ItemDetailScreen(
     onBack: () -> Unit,
     onEditClick: (String) -> Unit = {},
     onRegisterRequiredNavigate: () -> Unit = {},
+    onMessageClick: (String) -> Unit = {},
     viewModel: ItemDetailViewModel = viewModel(factory = ItemDetailViewModelFactory(itemId))
 ) {
     val item by viewModel.item.collectAsStateWithLifecycle()
@@ -187,7 +200,7 @@ fun ItemDetailScreen(
                         .height(200.dp)
                 ) {
                     ReadOnlySingleMap(
-                        position = GeoPoint(itemLat, itemLng),
+                        position = LatLng(itemLat, itemLng),
                         modifier = Modifier.fillMaxSize()
                     )
                 }
@@ -255,19 +268,38 @@ fun ItemDetailScreen(
             }
 
             if (!isOwnReport) {
-                // Visible to anyone browsing (no auth needed to view), but submitting a claim
-                // is one of the actions that needs a real account, not just a guest session.
-                OutlinedButton(
-                    onClick = {
-                        if (isFullyRegistered(viewModel.currentUser)) {
-                            showClaimDialog = true
-                        } else {
-                            showRegistrationDialog = true
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(if (currentItem.isLost) "I found this" else "This is mine")
+                val myClaim = claims.find { it.claimantUid == viewModel.currentUserUid }
+                if (myClaim != null) {
+                    // A claim already exists for this user on this item — a conversation was
+                    // created automatically when it was submitted, so let them jump straight in.
+                    Button(
+                        onClick = { onMessageClick(myClaim.id) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.Send,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = "  Message ${currentItem.reporterName.ifBlank { "reporter" }}"
+                        )
+                    }
+                } else {
+                    // Visible to anyone browsing (no auth needed to view), but submitting a claim
+                    // is one of the actions that needs a real account, not just a guest session.
+                    OutlinedButton(
+                        onClick = {
+                            if (isFullyRegistered(viewModel.currentUser)) {
+                                showClaimDialog = true
+                            } else {
+                                showRegistrationDialog = true
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(if (currentItem.isLost) "I found this" else "This is mine")
+                    }
                 }
             }
 
@@ -278,7 +310,8 @@ fun ItemDetailScreen(
                     ClaimRow(
                         claim = claim,
                         onApprove = { viewModel.approveClaim(claim.id) },
-                        onDecline = { viewModel.declineClaim(claim.id) }
+                        onDecline = { viewModel.declineClaim(claim.id) },
+                        onMessageClick = { onMessageClick(claim.id) }
                     )
                 }
             }
@@ -459,8 +492,15 @@ fun ItemDetailScreen(
     )
 }
 
+/** One claim in the reporter's "Claims" list — name, message, and status, with Approve/Decline
+ *  actions while [ClaimStatus.Pending], or the claimant's contact email once approved. */
 @Composable
-private fun ClaimRow(claim: Claim, onApprove: () -> Unit, onDecline: () -> Unit) {
+private fun ClaimRow(
+    claim: Claim,
+    onApprove: () -> Unit,
+    onDecline: () -> Unit,
+    onMessageClick: () -> Unit
+) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -488,6 +528,15 @@ private fun ClaimRow(claim: Claim, onApprove: () -> Unit, onDecline: () -> Unit)
                     Button(onClick = onApprove) { Text("Approve") }
                     OutlinedButton(onClick = onDecline) { Text("Decline") }
                 }
+            }
+
+            OutlinedButton(onClick = onMessageClick) {
+                Icon(
+                    Icons.AutoMirrored.Filled.Send,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text("  Message ${claim.claimantName.ifBlank { "claimant" }}")
             }
         }
     }

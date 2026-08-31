@@ -1,3 +1,9 @@
+/**
+ * Header: SharedPreferences-backed object tracking whether the in-app location permission rationale has already been shown.
+ * Exposes hasPrompted/markPrompted so the prompt fires at most once ever, not on every screen visit.
+ * Used by HomeScreen to gate its one-time location-rationale dialog.
+ */
+
 package com.example.lostandfound.util
 
 import android.content.Context

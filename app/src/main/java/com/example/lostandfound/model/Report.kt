@@ -1,3 +1,9 @@
+/**
+ * Header: Data model for a user-filed abuse report against an item or reporter, plus its ReportReason enum.
+ * Persisted write-only to the "reports" Firestore collection — there is no in-app read path.
+ * Written by FirestoreReportRepository from ItemDetailViewModel's report flow; reviewed via the Firebase console.
+ */
+
 package com.example.lostandfound.model
 
 enum class ReportReason { Spam, Inappropriate, Scam, Other }

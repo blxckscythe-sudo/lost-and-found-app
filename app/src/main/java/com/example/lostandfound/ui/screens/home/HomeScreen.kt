@@ -1,7 +1,14 @@
+/**
+ * Header: Renders the Home screen — search/filter/sort controls over a real-time item list, plus a FAB to add a report.
+ * Shows one-time location/notification permission-rationale prompts and hosts the hamburger-triggered navigation drawer.
+ * Backed by HomeViewModel; the app's landing screen once a session (including guests) exists.
+ */
+
 package com.example.lostandfound.ui.screens.home
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -69,6 +76,7 @@ import com.example.lostandfound.ui.components.ResolvedStatusIcon
 import com.example.lostandfound.ui.components.isFullyRegistered
 import com.example.lostandfound.ui.theme.brandedTopAppBarColors
 import com.example.lostandfound.util.LocationPermissionPrompt
+import com.example.lostandfound.util.NotificationPermissionPrompt
 import kotlinx.coroutines.launch
 
 /**
@@ -85,6 +93,7 @@ fun HomeScreen(
     onSettingsClick: () -> Unit,
     onMyReportsClick: () -> Unit,
     onMyClaimsClick: () -> Unit,
+    onMessagesClick: () -> Unit,
     onBlockedUsersClick: () -> Unit,
     onHelpClick: () -> Unit,
     onRegisterRequiredNavigate: () -> Unit = {},
@@ -100,6 +109,8 @@ fun HomeScreen(
     val categoryFilter by viewModel.categoryFilter.collectAsStateWithLifecycle()
     val profile by viewModel.profile.collectAsStateWithLifecycle()
     val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
+    val itemDistancesKm by viewModel.itemDistancesKm.collectAsStateWithLifecycle()
+    val hasUnreadMessages by viewModel.hasUnreadMessages.collectAsStateWithLifecycle()
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val drawerScope = rememberCoroutineScope()
@@ -164,6 +175,59 @@ fun HomeScreen(
         )
     }
 
+    // POST_NOTIFICATIONS is a runtime permission only from Android 13 (API 33) on — earlier
+    // versions grant it automatically, so there's nothing to ask for and the token can be
+    // registered right away.
+    var hasNotificationPermission by remember {
+        mutableStateOf(
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+        )
+    }
+    var showNotificationRationale by remember { mutableStateOf(false) }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted -> hasNotificationPermission = granted }
+
+    LaunchedEffect(hasNotificationPermission) {
+        if (hasNotificationPermission) {
+            viewModel.registerFcmToken()
+        } else if (!NotificationPermissionPrompt.hasPrompted(context)) {
+            showNotificationRationale = true
+        }
+    }
+
+    if (showNotificationRationale) {
+        AlertDialog(
+            onDismissRequest = {
+                showNotificationRationale = false
+                NotificationPermissionPrompt.markPrompted(context)
+            },
+            title = { Text("Allow notifications?") },
+            text = {
+                Text(
+                    "Lost & Found can let you know when someone claims your item, or when a " +
+                        "claim you submitted is approved or declined."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showNotificationRationale = false
+                    NotificationPermissionPrompt.markPrompted(context)
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }) { Text("Continue") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showNotificationRationale = false
+                    NotificationPermissionPrompt.markPrompted(context)
+                }) { Text("Not now") }
+            }
+        )
+    }
+
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
@@ -185,6 +249,11 @@ fun HomeScreen(
                     drawerScope.launch { drawerState.close() }
                     requireRegistration(onMyClaimsClick)
                 },
+                onMessagesClick = {
+                    drawerScope.launch { drawerState.close() }
+                    requireRegistration(onMessagesClick)
+                },
+                hasUnreadMessages = hasUnreadMessages,
                 onBlockedUsersClick = {
                     drawerScope.launch { drawerState.close() }
                     onBlockedUsersClick()
@@ -285,7 +354,11 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(items, key = { it.id }) { item ->
-                        ItemRow(item = item, onClick = { onItemClick(item.id) })
+                        ItemRow(
+                            item = item,
+                            onClick = { onItemClick(item.id) },
+                            distanceKm = itemDistancesKm[item.id]
+                        )
                     }
                 }
             }
@@ -336,6 +409,7 @@ private fun LocationAccessNotice(modifier: Modifier = Modifier) {
     }
 }
 
+/** Status/category filter chips plus the sort dropdown, stacked above the item list. */
 @Composable
 private fun FilterAndSortRow(
     statusFilter: StatusFilter,

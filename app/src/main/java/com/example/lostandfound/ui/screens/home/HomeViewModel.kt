@@ -1,3 +1,9 @@
+/**
+ * Header: Backs HomeScreen — combines the live item list with search/status/category filters and sort order into filteredItems.
+ * Owns device-location fetching for "Nearest first" sorting, FCM token registration, and the unread-messages flag for the drawer's badge.
+ * The central ViewModel for the app's main list screen, composing ItemRepository, UserRepository, and ConversationRepository.
+ */
+
 package com.example.lostandfound.ui.screens.home
 
 import android.location.Location
@@ -5,8 +11,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lostandfound.data.AuthRepository
 import com.example.lostandfound.data.AuthRepositoryProvider
+import com.example.lostandfound.data.ConversationRepository
+import com.example.lostandfound.data.ConversationRepositoryProvider
 import com.example.lostandfound.data.DeviceLocationProvider
 import com.example.lostandfound.data.DeviceLocationProviderProvider
+import com.example.lostandfound.data.FcmTokenProvider
+import com.example.lostandfound.data.FcmTokenProviderProvider
 import com.example.lostandfound.data.ItemRepository
 import com.example.lostandfound.data.ItemRepositoryProvider
 import com.example.lostandfound.data.UserRepository
@@ -34,12 +44,19 @@ private data class HomeFilters(
     val category: ItemCategory?
 )
 
+/**
+ * Backs [HomeScreen]: combines the live item list with search/status/category filters and sort
+ * order into [filteredItems], and owns the device-location fetch behind "Nearest first" sorting
+ * plus registering this device's FCM token for push notifications.
+ */
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class HomeViewModel(
     private val repository: ItemRepository = ItemRepositoryProvider.repository,
     private val authRepository: AuthRepository = AuthRepositoryProvider.repository,
     private val userRepository: UserRepository = UserRepositoryProvider.repository,
-    private val deviceLocationProvider: DeviceLocationProvider = DeviceLocationProviderProvider.provider
+    private val deviceLocationProvider: DeviceLocationProvider = DeviceLocationProviderProvider.provider,
+    private val fcmTokenProvider: FcmTokenProvider = FcmTokenProviderProvider.provider,
+    private val conversationRepository: ConversationRepository = ConversationRepositoryProvider.repository
 ) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
@@ -85,6 +102,19 @@ class HomeViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    /** True if any of the current user's conversations has a message they haven't opened yet —
+     *  powers the unread dot on the drawer's Messages entry. */
+    val hasUnreadMessages: StateFlow<Boolean> = authRepository.currentUser
+        .flatMapLatest { user ->
+            if (user == null) {
+                flowOf(false)
+            } else {
+                conversationRepository.observeConversationsForUser(user.uid)
+                    .map { conversations -> conversations.any { it.isUnreadFor(user.uid) } }
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
     /** Reporters the current user has blocked — their items are excluded from Home below. */
     private val blockedUidsFlow: StateFlow<List<String>> = profile
         .map { it?.blockedUids ?: emptyList() }
@@ -112,6 +142,29 @@ class HomeViewModel(
             .let { list -> applySort(list, filters.sort, location) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    /** Distance (km) from the device's last known location to each coordinate-having item,
+     *  keyed by item id — only populated while "Nearest first" is the active sort and a device
+     *  fix is available, so Home can show "X km away" on each row. Empty otherwise. */
+    val itemDistancesKm: StateFlow<Map<String, Double>> = combine(
+        repository.items,
+        _sortOrder,
+        _lastKnownLocation
+    ) { items, sort, location ->
+        if (sort != SortOrder.NearestFirst || location == null) {
+            emptyMap()
+        } else {
+            items.mapNotNull { item ->
+                val lat = item.latitude
+                val lon = item.longitude
+                if (lat == null || lon == null) {
+                    null
+                } else {
+                    item.id to haversineDistanceKm(location.latitude, location.longitude, lat, lon)
+                }
+            }.toMap()
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+
     fun onSearchQueryChange(query: String) {
         _searchQuery.value = query
     }
@@ -132,6 +185,19 @@ class HomeViewModel(
 
     fun onShowResolvedChange(show: Boolean) {
         _showResolved.value = show
+    }
+
+    /** Fetches this device's current FCM token and stores it on the signed-in user's profile,
+     *  so Cloud Functions can push claim notifications to it. Called by Home once notification
+     *  permission is confirmed granted (already granted pre-Android-13, or just accepted via the
+     *  rationale dialog) — safe to call repeatedly, e.g. on every Home load, since it's a cheap
+     *  no-op write when the token hasn't changed. */
+    fun registerFcmToken() {
+        viewModelScope.launch {
+            val uid = authRepository.currentUser.value?.uid ?: return@launch
+            val token = fcmTokenProvider.getToken() ?: return@launch
+            runCatching { userRepository.updateFcmToken(uid, token) }
+        }
     }
 
     fun onCategoryFilterChange(category: ItemCategory?) {

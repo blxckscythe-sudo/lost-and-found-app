@@ -1,3 +1,9 @@
+/**
+ * Header: Renders the first screen a signed-out visitor sees.
+ * Offers to report an item (silently starts a guest session via StartViewModel), browse listings, or sign in/register.
+ * The app's entry point in NavGraph when there's no current session; guests are later gated into real registration by RegistrationRequiredDialog.
+ */
+
 package com.example.lostandfound.ui.screens.start
 
 import androidx.compose.foundation.layout.Arrangement

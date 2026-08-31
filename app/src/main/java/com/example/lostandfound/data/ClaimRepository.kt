@@ -1,3 +1,9 @@
+/**
+ * Header: Defines the abstraction over item claims — submit, observe by item or by user, update status, delete.
+ * Declares the claim CRUD surface the UI layer depends on without knowing about Firestore.
+ * Implemented by FirestoreClaimRepository and used by ItemDetailViewModel/MyClaimsViewModel.
+ */
+
 package com.example.lostandfound.data
 
 import com.example.lostandfound.model.Claim

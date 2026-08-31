@@ -1,3 +1,9 @@
+/**
+ * Header: Uploads item photos directly to Cloudinary via an unsigned upload preset, sniffing magic bytes to set a correct Content-Type.
+ * Owns the OkHttp client plus the Cloudinary cloud name/upload preset constants; returns the hosted secure URL for each upload.
+ * Used by AddItemViewModel to upload newly-selected photos before writing an Item's photoUrls to Firestore.
+ */
+
 package com.example.lostandfound.data
 
 import android.content.Context

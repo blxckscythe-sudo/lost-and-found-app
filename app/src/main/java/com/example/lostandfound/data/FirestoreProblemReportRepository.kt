@@ -1,3 +1,9 @@
+/**
+ * Header: Firestore-backed implementation of ProblemReportRepository.
+ * Write-only submission of user-filed problem reports into the "problem_reports" collection with a server-stamped timestamp.
+ * Backs the "Report a Problem" screen reachable from Settings.
+ */
+
 package com.example.lostandfound.data
 
 import com.example.lostandfound.model.ProblemReport
@@ -22,6 +28,7 @@ class FirestoreProblemReportRepository : ProblemReportRepository {
     }
 }
 
+/** Field set written for a newly-filed problem report, with a server-stamped [ProblemReport.timestamp]. */
 private fun ProblemReport.toFirestoreMap(): Map<String, Any?> = mapOf(
     "reportingUid" to reportingUid,
     "message" to message,

@@ -1,3 +1,9 @@
+/**
+ * Header: Backs AddItemScreen for both the Add Item and Edit Item flows.
+ * Holds the full form state — title, photos, location, category, date/time, reward, a split country-code + local-number contact phone, coordinates — and saves the item, uploading photos to Cloudinary first.
+ * When constructed with an existingItem it edits that item in place instead of creating a new one, sharing this same ViewModel for both flows.
+ */
+
 package com.example.lostandfound.ui.screens.additem
 
 import android.app.Application
@@ -20,6 +26,8 @@ import com.example.lostandfound.data.UserRepository
 import com.example.lostandfound.data.UserRepositoryProvider
 import com.example.lostandfound.model.Item
 import com.example.lostandfound.model.ItemCategory
+import com.example.lostandfound.util.formatInternationalPhoneNumber
+import com.example.lostandfound.util.splitInternationalPhoneNumber
 import com.example.lostandfound.util.todayDateString
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
@@ -79,7 +87,10 @@ class AddItemViewModel(
         private set
     var reward by mutableStateOf(existingItem?.reward ?: "")
         private set
-    var contactPhone by mutableStateOf(existingItem?.contactPhone ?: "")
+    private val initialContactPhoneSplit = splitInternationalPhoneNumber(existingItem?.contactPhone ?: "")
+    var contactPhoneCountryCode by mutableStateOf(initialContactPhoneSplit.first)
+        private set
+    var contactPhoneLocalNumber by mutableStateOf(initialContactPhoneSplit.second)
         private set
     var latitude by mutableStateOf(existingItem?.latitude)
         private set
@@ -97,8 +108,10 @@ class AddItemViewModel(
             viewModelScope.launch {
                 val uid = authRepository.currentUser.value?.uid.orEmpty()
                 val profilePhone = userRepository.getProfileOnce(uid)?.phoneNumber
-                if (!profilePhone.isNullOrBlank() && contactPhone.isBlank()) {
-                    contactPhone = profilePhone
+                if (!profilePhone.isNullOrBlank() && contactPhoneLocalNumber.isBlank()) {
+                    val (code, local) = splitInternationalPhoneNumber(profilePhone)
+                    contactPhoneCountryCode = code
+                    contactPhoneLocalNumber = local
                 }
             }
         }
@@ -141,8 +154,12 @@ class AddItemViewModel(
         reward = value
     }
 
-    fun onContactPhoneChange(value: String) {
-        contactPhone = value
+    fun onContactPhoneCountryCodeChange(value: String) {
+        contactPhoneCountryCode = value
+    }
+
+    fun onContactPhoneLocalNumberChange(value: String) {
+        contactPhoneLocalNumber = value
     }
 
     fun onCoordinatesChange(lat: Double, lng: Double) {
@@ -187,6 +204,11 @@ class AddItemViewModel(
             try {
                 val finalPhotoUrls = existingPhotoUrls + photoUris.map { uploader.upload(it) }
                 val current = existingItem
+                val formattedContactPhone = if (isLost) {
+                    formatInternationalPhoneNumber(contactPhoneCountryCode, contactPhoneLocalNumber) ?: ""
+                } else {
+                    ""
+                }
 
                 suspend fun performWrite() {
                     if (current != null) {
@@ -200,7 +222,7 @@ class AddItemViewModel(
                                 time = time,
                                 category = category,
                                 reward = if (isLost) reward.trim() else "",
-                                contactPhone = if (isLost) contactPhone.trim() else "",
+                                contactPhone = formattedContactPhone,
                                 latitude = latitude,
                                 longitude = longitude,
                                 photoUrls = finalPhotoUrls
@@ -225,7 +247,7 @@ class AddItemViewModel(
                                 // Reward only ever applies to Lost reports, regardless of what
                                 // was typed before the status toggle was switched to Found.
                                 reward = if (isLost) reward.trim() else "",
-                                contactPhone = if (isLost) contactPhone.trim() else "",
+                                contactPhone = formattedContactPhone,
                                 latitude = latitude,
                                 longitude = longitude,
                                 photoUrls = finalPhotoUrls,

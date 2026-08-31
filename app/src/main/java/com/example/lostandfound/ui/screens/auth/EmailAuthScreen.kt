@@ -1,3 +1,9 @@
+/**
+ * Header: Renders the Email/password sign-in and registration screen, toggled by a single mode switch.
+ * Shows first/last name and a split country-code + local-number phone field only during registration.
+ * Backed by EmailAuthViewModel; on success navigates onward via the onSignedIn callback wired from NavGraph.
+ */
+
 package com.example.lostandfound.ui.screens.auth
 
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +31,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.lostandfound.ui.components.PhoneNumberField
 import com.example.lostandfound.ui.theme.brandedTopAppBarColors
 
 /** Email/password sign-in and registration, toggled by a single mode switch. */
@@ -92,12 +99,13 @@ fun EmailAuthScreen(
             )
 
             if (viewModel.isRegisterMode) {
-                OutlinedTextField(
-                    value = viewModel.phoneNumber,
-                    onValueChange = viewModel::onPhoneNumberChange,
-                    label = { Text("Phone number (optional)") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                PhoneNumberField(
+                    dialCode = viewModel.phoneCountryCode,
+                    onDialCodeChange = viewModel::onPhoneCountryCodeChange,
+                    localNumber = viewModel.phoneLocalNumber,
+                    onLocalNumberChange = viewModel::onPhoneLocalNumberChange,
+                    label = "Phone number (optional)",
+                    showClearButton = true,
                     modifier = Modifier.fillMaxWidth()
                 )
             }

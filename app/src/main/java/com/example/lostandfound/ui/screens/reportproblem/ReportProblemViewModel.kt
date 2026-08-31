@@ -1,3 +1,9 @@
+/**
+ * Header: Backs ReportProblemScreen.
+ * Submits the user's free-text problem report to the "problem_reports" Firestore collection and tracks submitting/submitted/error state.
+ * Delegates persistence to ProblemReportRepository; a thin, single-purpose ViewModel.
+ */
+
 package com.example.lostandfound.ui.screens.reportproblem
 
 import androidx.compose.runtime.getValue
@@ -12,6 +18,7 @@ import com.example.lostandfound.data.ProblemReportRepositoryProvider
 import com.example.lostandfound.model.ProblemReport
 import kotlinx.coroutines.launch
 
+/** Backs [ReportProblemScreen]: submits the free-text message and flips to a confirmation view. */
 class ReportProblemViewModel(
     private val authRepository: AuthRepository = AuthRepositoryProvider.repository,
     private val problemReportRepository: ProblemReportRepository = ProblemReportRepositoryProvider.repository

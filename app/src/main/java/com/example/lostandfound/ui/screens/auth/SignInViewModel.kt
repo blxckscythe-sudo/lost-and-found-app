@@ -1,3 +1,9 @@
+/**
+ * Header: Backs SignInScreen — handles Google sign-in, including linking an anonymous guest session in place.
+ * Manages the one-time optional phone-number prompt shown after a fresh Google sign-in, gated by PhonePromptPreference.
+ * Delegates to AuthRepository for the actual sign-in and to UserRepository to ensure/update the resulting profile.
+ */
+
 package com.example.lostandfound.ui.screens.auth
 
 import android.content.Context

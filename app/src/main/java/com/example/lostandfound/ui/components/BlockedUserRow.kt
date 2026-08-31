@@ -1,3 +1,9 @@
+/**
+ * Header: Composable rendering a single row in the Blocked Users list.
+ * Shows a user's photo, display name, and email alongside an Unblock button; mirrors ItemRow's Card+Row layout.
+ * Used by BlockedUsersScreen, driven by BlockedUsersViewModel's list of blocked UserProfiles.
+ */
+
 package com.example.lostandfound.ui.components
 
 import androidx.compose.foundation.layout.Arrangement

@@ -1,3 +1,9 @@
+/**
+ * Header: Defines the app's Material3 Shapes token set.
+ * Overrides only extraSmall — the token OutlinedTextField/TextField read for corner shape — to give every text field a softer, rounder look.
+ * Passed into MaterialTheme by LostandFoundTheme; small/medium/large/extraLarge stay at Material3 defaults.
+ */
+
 package com.example.lostandfound.ui.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
