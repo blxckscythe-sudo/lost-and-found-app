@@ -6,8 +6,6 @@
 
 package com.example.lostandfound.ui.screens.auth
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,7 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,15 +35,16 @@ import com.example.lostandfound.R
 import com.example.lostandfound.ui.components.AppLogo
 import com.example.lostandfound.ui.components.PhoneNumberPromptDialog
 import com.example.lostandfound.util.PhonePromptPreference
-import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions
-import com.google.android.gms.common.api.ApiException
+import com.example.lostandfound.util.getGoogleIdToken
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import kotlinx.coroutines.launch
 
 /**
  * Full sign-in/registration screen, reached from the Start screen's "Sign In / Register" entry
  * (or from a registration-required prompt while browsing as a guest). Offers Email sign-in
- * (goes to [EmailAuthScreen]) and Google sign-in (handled inline via the legacy
- * GoogleSignInClient + Activity Result API). If the current session is a guest (anonymous)
+ * (goes to [EmailAuthScreen]) and Google sign-in (handled inline via Credential
+ * Manager — see [getGoogleIdToken]). If the current session is a guest (anonymous)
  * one, [SignInViewModel] upgrades it in place via account linking instead of starting a new,
  * separate account — see [SignInViewModel.signInWithGoogle].
  */
@@ -57,33 +56,24 @@ fun SignInScreen(
 ) {
     val context = LocalContext.current
     val webClientId = stringResource(R.string.default_web_client_id)
+    val coroutineScope = rememberCoroutineScope()
 
-    val googleSignInClient = remember {
-        val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestIdToken(webClientId)
-            .requestEmail()
-            .build()
-        GoogleSignIn.getClient(context, options)
-    }
-
-    val launcher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { activityResult ->
-        val task = GoogleSignIn.getSignedInAccountFromIntent(activityResult.data)
-        try {
-            val account = task.getResult(ApiException::class.java)
-            val idToken = account.idToken
-            if (idToken != null) {
+    fun launchGoogleSignIn() {
+        coroutineScope.launch {
+            try {
+                val idToken = getGoogleIdToken(context, webClientId)
                 viewModel.signInWithGoogle(idToken, context) {
                     // Navigate only if no one-time phone prompt is pending — the dialog below
                     // handles navigating onward once it's resolved.
                     if (viewModel.pendingPhonePromptUid == null) onSignedIn()
                 }
-            } else {
-                viewModel.onGoogleSignInFailed("No ID token returned")
+            } catch (e: GetCredentialCancellationException) {
+                // User cancelled the account picker — leave the screen as-is.
+            } catch (e: GetCredentialException) {
+                viewModel.onGoogleSignInFailed(e.message)
+            } catch (e: Exception) {
+                viewModel.onGoogleSignInFailed(e.message)
             }
-        } catch (e: ApiException) {
-            viewModel.onGoogleSignInFailed(e.message)
         }
     }
 
@@ -111,7 +101,7 @@ fun SignInScreen(
         // Google's Sign-In branding guidelines call for a light button: white background,
         // light grey border, dark grey text, with the standard multicolor "G" mark on the left.
         OutlinedButton(
-            onClick = { launcher.launch(googleSignInClient.signInIntent) },
+            onClick = { launchGoogleSignIn() },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 12.dp),

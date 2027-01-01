@@ -79,9 +79,9 @@ import com.example.lostandfound.R
 import com.example.lostandfound.data.AuthRepositoryProvider
 import com.example.lostandfound.ui.theme.ThemeMode
 import com.example.lostandfound.ui.theme.brandedTopAppBarColors
-import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions
-import com.google.android.gms.common.api.ApiException
+import com.example.lostandfound.util.getGoogleIdToken
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
 import kotlinx.coroutines.launch
 
 /** Central hub for all account/privacy/support controls, reached from the drawer. Organized
@@ -478,25 +478,18 @@ private fun SettingsNavRow(icon: ImageVector, label: String, onClick: () -> Unit
 private fun DeleteAccountDialog(viewModel: SettingsViewModel, onAccountDeleted: () -> Unit) {
     val context = LocalContext.current
     val webClientId = stringResource(R.string.default_web_client_id)
-    val googleSignInClient = remember {
-        val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestIdToken(webClientId)
-            .requestEmail()
-            .build()
-        GoogleSignIn.getClient(context, options)
-    }
-    val googleReauthLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { activityResult ->
-        val task = GoogleSignIn.getSignedInAccountFromIntent(activityResult.data)
-        try {
-            val account = task.getResult(ApiException::class.java)
-            val idToken = account.idToken
-            if (idToken != null) {
+    val coroutineScope = rememberCoroutineScope()
+
+    fun launchGoogleReauth() {
+        coroutineScope.launch {
+            try {
+                val idToken = getGoogleIdToken(context, webClientId)
                 viewModel.confirmDeleteAccountWithGoogle(idToken, onDone = onAccountDeleted)
+            } catch (e: GetCredentialCancellationException) {
+                // Reauth cancelled — leave the dialog open so they can retry.
+            } catch (e: GetCredentialException) {
+                // Reauth failed — leave the dialog open so they can retry.
             }
-        } catch (e: ApiException) {
-            // Reauth cancelled/failed — leave the dialog open so they can retry.
         }
     }
 
@@ -525,7 +518,7 @@ private fun DeleteAccountDialog(viewModel: SettingsViewModel, onAccountDeleted: 
                     )
                 } else {
                     OutlinedButton(
-                        onClick = { googleReauthLauncher.launch(googleSignInClient.signInIntent) },
+                        onClick = { launchGoogleReauth() },
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Continue with Google to confirm")
