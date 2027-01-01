@@ -91,7 +91,8 @@ APK, and builds the Cloud Functions on every push/PR to `main`.
 ### Prerequisites
 
 - Android Studio with the SDK version matching `compileSdk` in
-  `app/build.gradle.kts`, JDK 17
+  `app/build.gradle.kts`, JDK 25 (the Gradle daemon toolchain pinned in
+  `gradle/gradle-daemon-jvm.properties`)
 - A Firebase project (for Auth, Firestore, and FCM) — the included
   `app/google-services.json` is this project's client config; to use your own
   Firebase project, replace it with yours and update
